@@ -18,13 +18,14 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Unzip project and build Debug APK
         run: |
-          unzip -o "*.zip" -d project_src
-          cd project_src/liquidcut-android-project
+          ZIP_FILE=$(ls *.zip 2>/dev/null | head -n 1 || true)
+          if [ -n "$ZIP_FILE" ]; then
+            unzip -o "$ZIP_FILE" -d project_src
+            WORKDIR=$(find project_src -maxdepth 2 -name "settings.gradle.kts" -exec dirname {} \; | head -n 1)
+            cd "$WORKDIR"
+          fi
           if [ -f "./gradlew" ]; then
             chmod +x gradlew
             ./gradlew assembleDebug --stacktrace
@@ -36,4 +37,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: liquidcut-debug-apk
-          path: project_src/liquidcut-android-project/app/build/outputs/apk/debug/*.apk
+          path: "**/app/build/outputs/apk/debug/*.apk"
