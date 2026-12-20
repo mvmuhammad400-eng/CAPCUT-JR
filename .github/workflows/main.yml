@@ -21,12 +21,12 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew || true
-
-      - name: Assemble Debug APK
+      - name: Unzip project and build Debug APK
         run: |
+          unzip -o "*.zip" -d project_src
+          cd project_src/liquidcut-android-project
           if [ -f "./gradlew" ]; then
+            chmod +x gradlew
             ./gradlew assembleDebug --stacktrace
           else
             gradle assembleDebug --stacktrace
@@ -36,4 +36,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: liquidcut-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: project_src/liquidcut-android-project/app/build/outputs/apk/debug/*.apk
